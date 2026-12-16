@@ -3003,3 +3003,20 @@ body.is-drawing-area, body.is-drawing-area * { cursor: crosshair !important; use
   font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
 }
 .bracket-label:hover, .bracket-label--hot { background: #ececf0; }
+
+/* área de trabalho com painel lateral */
+.workspace { flex: 1; display: flex; min-height: 0; min-width: 0; }
+.ws-main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ws-splitter { width: 5px; cursor: col-resize; background: var(--border-card, #e5e7eb); flex: none; }
+.ws-splitter:hover { background: var(--blue, #4a90e2); }
+.ws-dock { flex: none; display: flex; flex-direction: column; min-height: 0; background: #fff; border-left: 1px solid var(--border-card, #e5e7eb); }
+.ws-dock-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border-card, #e5e7eb); }
+.ws-dock-head select { flex: 1; font-weight: 600; border: 1px solid var(--border-card, #e5e7eb); border-radius: 5px; padding: 5px 8px; background: #fff; }
+.ws-dock-body { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: auto; container-type: inline-size; }
+.app-top-right { display: flex; align-items: center; gap: 10px; }
+.dock-wrap { position: relative; }
+.dock-wrap .is-on { background: #eaf2fc; color: #2170c4; }
+.dock-menu { right: 0; left: auto; min-width: 180px; }
+/* dentro do painel lateral o título já aparece no seletor */
+.ws-dock-body h1 { display: none; }
+.ws-dock-body .page { padding-left: 16px; padding-right: 16px; }

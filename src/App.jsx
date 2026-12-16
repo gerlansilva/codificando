@@ -26,6 +26,16 @@ import PasswordModal from './components/PasswordModal.jsx'
 const DataContext = createContext(null)
 export const useData = () => useContext(DataContext)
 
+const DOCK_VIEWS = {
+  codes: 'Códigos',
+  snippets: 'Trechos',
+  comments: 'Comentários',
+  consultas: 'Consultas',
+  analysis: 'Análises',
+  networks: 'Redes',
+  reports: 'Relatórios'
+}
+
 const ROUTES = ['start', 'transcripts', 'new', 'codes', 'snippets', 'comments', 'consultas', 'analysis', 'reports', 'networks', 'search', 'settings', 'home', 'print']
 
 /** Aviso amigável quando o arquivo de um projeto não existe mais. */
@@ -69,6 +79,35 @@ export function navigate (path) {
 
 export default function App () {
   const [route, setRoute] = useState(parseHash)
+  const [dock, setDockState] = useState(() => {
+    try { const v = localStorage.getItem('codificando.dock'); return DOCK_VIEWS[v] ? v : null } catch { return null }
+  })
+  const [dockWidth, setDockWidth] = useState(() => {
+    try { return Math.min(900, Math.max(320, Number(localStorage.getItem('codificando.dockWidth')) || 460)) } catch { return 460 }
+  })
+  const [dockMenu, setDockMenu] = useState(false)
+  const setDock = (v) => {
+    setDockState(v)
+    try { if (v) localStorage.setItem('codificando.dock', v); else localStorage.removeItem('codificando.dock') } catch { /* sem armazenamento */ }
+  }
+  const startDockResize = (e) => {
+    e.preventDefault()
+    const startX = e.clientX
+    const startW = dockWidth
+    let last = startW
+    const onMove = (ev) => { last = Math.min(900, Math.max(320, startW - (ev.clientX - startX))); setDockWidth(last) }
+    const onUp = () => {
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseup', onUp)
+      document.body.style.cursor = ''
+      document.body.style.userSelect = ''
+      try { localStorage.setItem('codificando.dockWidth', String(last)) } catch { /* sem armazenamento */ }
+    }
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', onUp)
+  }
   const [saveError, setSaveError] = useState(null)
   const [fileNotice, setFileNotice] = useState(null)
   const [startNotice, setStartNotice] = useState(null)
@@ -749,6 +788,8 @@ export default function App () {
           route={route}
           collapsed={collapsed}
           onCollapse={() => setCollapsed(true)}
+          onDock={setDock}
+          dock={dock}
         />
         <main className="content">
           <div className="app-top">
@@ -849,33 +890,78 @@ export default function App () {
                 </div>
               )}
             </div>
-            <SaveStatus />
-          </div>
-          {route.name === 'home' && <Home />}
-          {route.name === 'transcripts' && <Transcripts />}
-          {route.name === 'documents' && <Transcripts />}
-          {route.name === 'new' && <AddTranscript />}
-          {route.name === 'transcript' && transcript && <Editor key={transcript.id} transcript={transcript} focusPage={route.page} focusExcerpt={route.excerpt} findTerm={route.find} findOcc={route.occ} inspectQuote={route.inspect} />}
-          {route.name === 'transcript' && !transcript && (
-            <div className="empty">
-              <h2>Documento não encontrado</h2>
-              <p>Ele pode ter sido excluído ou o projeto mudou.</p>
-              <div className="empty-actions">
-                <button className="btn btn--blue" onClick={() => navigate('/home')}>Ir para o projeto</button>
-                <button className="btn" onClick={() => navigate('/documents')}>Ver documentos</button>
+            <div className="app-top-right">
+              <div className="dock-wrap">
+                <button
+                  className={'btn btn--ghost btn--sm' + (dock ? ' is-on' : '')}
+                  title="Abrir uma segunda tela ao lado (também: Alt+clique no menu)"
+                  aria-expanded={dockMenu}
+                  onClick={() => setDockMenu((v) => !v)}
+                >▥ Painel lateral</button>
+                {dockMenu && (
+                  <div className="dropdown-menu dock-menu" onClick={() => setDockMenu(false)}>
+                    {Object.entries(DOCK_VIEWS).filter(([k]) => k !== route.name).map(([k, label]) => (
+                      <button key={k} onClick={() => setDock(k)}>{label}</button>
+                    ))}
+                    {dock && <button onClick={() => setDock(null)}>Fechar painel lateral</button>}
+                  </div>
+                )}
               </div>
+              <SaveStatus />
             </div>
-          )}
-          {route.name === 'codes' && <Codebook />}
-          {route.name === 'snippets' && <Snippets />}
-          {route.name === 'comments' && <Comments />}
-          {route.name === 'settings' && <Settings />}
-          {route.name === 'consultas' && <Consultas />}
-          {route.name === 'analysis' && <Analises />}
-          {route.name === 'reports' && <Reports />}
-          {route.name === 'networks' && <Networks />}
-          {route.name === 'search' && <Search />}
-          {route.name === 'print' && transcript && <Print transcript={transcript} />}
+          </div>
+          <div className="workspace">
+            <div className="ws-main">
+              {route.name === 'home' && <Home />}
+              {route.name === 'transcripts' && <Transcripts />}
+              {route.name === 'documents' && <Transcripts />}
+              {route.name === 'new' && <AddTranscript />}
+              {route.name === 'transcript' && transcript && <Editor key={transcript.id} transcript={transcript} focusPage={route.page} focusExcerpt={route.excerpt} findTerm={route.find} findOcc={route.occ} inspectQuote={route.inspect} />}
+              {route.name === 'transcript' && !transcript && (
+                <div className="empty">
+                  <h2>Documento não encontrado</h2>
+                  <p>Ele pode ter sido excluído ou o projeto mudou.</p>
+                  <div className="empty-actions">
+                    <button className="btn btn--blue" onClick={() => navigate('/home')}>Ir para o projeto</button>
+                    <button className="btn" onClick={() => navigate('/documents')}>Ver documentos</button>
+                  </div>
+                </div>
+              )}
+              {route.name === 'codes' && <Codebook />}
+              {route.name === 'snippets' && <Snippets />}
+              {route.name === 'comments' && <Comments />}
+              {route.name === 'settings' && <Settings />}
+              {route.name === 'consultas' && <Consultas />}
+              {route.name === 'analysis' && <Analises />}
+              {route.name === 'reports' && <Reports />}
+              {route.name === 'networks' && <Networks />}
+              {route.name === 'search' && <Search />}
+              {route.name === 'print' && transcript && <Print transcript={transcript} />}
+            </div>
+            {dock && route.name !== 'print' && (
+              <>
+                <div className="ws-splitter" onMouseDown={startDockResize} title="Arraste para ajustar a largura" />
+                <aside className="ws-dock" style={{ width: dockWidth }} aria-label={'Painel lateral: ' + DOCK_VIEWS[dock]}>
+                  <div className="ws-dock-head">
+                    <select value={dock} aria-label="Tela do painel lateral" onChange={(e) => setDock(e.target.value)}>
+                      {Object.entries(DOCK_VIEWS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                    </select>
+                    <button className="icon-btn" title="Abrir esta tela como principal" onClick={() => { const k = dock; setDock(null); navigate('/' + k) }}>⤢</button>
+                    <button className="icon-btn" title="Fechar painel lateral" aria-label="Fechar painel lateral" onClick={() => setDock(null)}>×</button>
+                  </div>
+                  <div className="ws-dock-body">
+                    {dock === 'codes' && <Codebook />}
+                    {dock === 'snippets' && <Snippets />}
+                    {dock === 'comments' && <Comments />}
+                    {dock === 'consultas' && <Consultas />}
+                    {dock === 'analysis' && <Analises />}
+                    {dock === 'networks' && <Networks />}
+                    {dock === 'reports' && <Reports />}
+                  </div>
+                </aside>
+              </>
+            )}
+          </div>
         </main>
       </div>
       {pwModal && (

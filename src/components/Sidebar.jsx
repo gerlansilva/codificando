@@ -27,7 +27,7 @@ const GROUPS = [
   }
 ]
 
-export default function Sidebar ({ route, collapsed, onCollapse }) {
+export default function Sidebar ({ route, collapsed, onCollapse, onDock, dock }) {
   const { data } = useData()
   const [docsOpen, setDocsOpen] = useState(() => localStorage.getItem('codificando.docsOpen') !== '0')
   const commentCount = (data.memos || []).filter((m) => m.kind === 'comment' && (m.text || '').trim()).length
@@ -103,10 +103,12 @@ export default function Sidebar ({ route, collapsed, onCollapse }) {
                 key={item.key}
                 className={'nav-item' + (route.name === item.key ? ' active' : '')}
                 aria-current={route.name === item.key ? 'page' : undefined}
-                onClick={() => navigate('/' + item.path)}
+                onClick={(e) => { if (e.altKey && onDock) onDock(item.key); else navigate('/' + item.path) }}
+                title={'Alt+clique abre ao lado'}
               >
                 <Icon name={item.icon} size={18} />
                 <span className="nav-label">{item.label}</span>
+                {dock === item.key && <span className="nav-badge" title="Aberto no painel lateral">▥</span>}
                 {item.key === 'comments' && commentCount > 0 && (
                   <span className="nav-badge" title={`${commentCount} comentário${commentCount === 1 ? '' : 's'}`}>{commentCount}</span>
                 )}
