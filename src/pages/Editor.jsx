@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useData, navigate } from '../App.jsx'
 import { initials, parseBlocks, segmentsFor } from '../lib/transcript.js'
+import MarginBrackets from '../components/MarginBrackets.jsx'
 import { flattenTree, descendantsOf, codeStats, CODE_COLORS } from '../lib/codes.js'
 import { bridge } from '../lib/bridge.js'
 import { uid } from '../data/store.js'
@@ -87,6 +88,14 @@ export default function Editor ({ transcript, focusPage = null, focusExcerpt = n
   const [flashBlock, setFlashBlock] = useState(null)
   const zoomKey = 'investigando.zoom.' + transcript.id
   const [areaMode, setAreaMode] = useState(false)
+  const [showMargin, setShowMargin] = useState(() => {
+    try { return localStorage.getItem('codificando.margin') !== 'off' } catch { return true }
+  })
+  const toggleMargin = () => setShowMargin((v) => {
+    try { localStorage.setItem('codificando.margin', v ? 'off' : 'on') } catch { /* sem armazenamento */ }
+    return !v
+  })
+  const paraRefs = useRef({})
   const [zoom, setZoom] = useState(() => Number(localStorage.getItem(zoomKey)) || null)
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState({ name: '', color: CODE_COLORS[0], parentId: '', memo: '' })
@@ -1026,8 +1035,14 @@ export default function Editor ({ transcript, focusPage = null, focusExcerpt = n
                 <div className="transcript-tools" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   {findControl}
                   <button
-                    className="icon-btn"
+                    className={'area-toggle' + (showMargin ? ' is-on' : '')}
                     style={{ marginLeft: 'auto' }}
+                    aria-pressed={showMargin}
+                    title="Mostrar ou ocultar a margem com os códigos de cada trecho"
+                    onClick={toggleMargin}
+                  >▏Margem</button>
+                  <button
+                    className="icon-btn"
                     title="Informações do documento"
                     onClick={() => { setRenameValue(transcript.name); setParticipant(true) }}
                   >
@@ -1057,6 +1072,7 @@ export default function Editor ({ transcript, focusPage = null, focusExcerpt = n
                         className={'para-text' + (flashBlock === b.start ? ' para-text--flash' : '')}
                         data-block-start={b.start}
                         data-block-end={b.end}
+                        ref={(el) => { (paraRefs.current[i] ||= { current: null }).current = el }}
                       >
                         {segmentsFor(excerpts, b.contentStart, b.contentEnd).map((seg, j) => {
                           const text = transcript.body.slice(seg.from, seg.to)
@@ -1080,6 +1096,18 @@ export default function Editor ({ transcript, focusPage = null, focusExcerpt = n
                         })}
                       </div>
                     </div>
+                    {showMargin && (
+                      <MarginBrackets
+                        textRef={(paraRefs.current[i] ||= { current: null })}
+                        from={b.contentStart}
+                        to={b.contentEnd}
+                        excerpts={excerpts}
+                        codesById={codesById}
+                        hoverCode={hoverCode}
+                        version={activeTerm}
+                        onPick={(ex, e) => setActiveExcerpt({ excerpt: ex, x: e.clientX, y: e.clientY })}
+                      />
+                    )}
                   </div>
                 ))}
               </>

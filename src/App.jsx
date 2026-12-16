@@ -19,13 +19,14 @@ import Settings from './pages/Settings.jsx'
 import Home from './pages/Home.jsx'
 import SaveStatus from './components/SaveStatus.jsx'
 import Consultas from './pages/Consultas.jsx'
+import Analises from './pages/Analises.jsx'
 import Print from './pages/Print.jsx'
 import PasswordModal from './components/PasswordModal.jsx'
 
 const DataContext = createContext(null)
 export const useData = () => useContext(DataContext)
 
-const ROUTES = ['start', 'transcripts', 'new', 'codes', 'snippets', 'comments', 'consultas', 'reports', 'networks', 'search', 'settings', 'home', 'print']
+const ROUTES = ['start', 'transcripts', 'new', 'codes', 'snippets', 'comments', 'consultas', 'analysis', 'reports', 'networks', 'search', 'settings', 'home', 'print']
 
 /** Aviso amigável quando o arquivo de um projeto não existe mais. */
 function missingMessage (path) {
@@ -870,6 +871,7 @@ export default function App () {
           {route.name === 'comments' && <Comments />}
           {route.name === 'settings' && <Settings />}
           {route.name === 'consultas' && <Consultas />}
+          {route.name === 'analysis' && <Analises />}
           {route.name === 'reports' && <Reports />}
           {route.name === 'networks' && <Networks />}
           {route.name === 'search' && <Search />}

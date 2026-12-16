@@ -1,5 +1,21 @@
 # Registro de mudanças
 
+## [0.4.0] — dezembro de 2026
+
+### Novo
+
+- **Análises**: nova página no grupo "Analisar" com quatro tabelas de calor — códigos por
+  documento, cobertura (% do texto ou das páginas), coocorrência de códigos e ordem dos
+  códigos ao longo de cada documento. Clique numa célula para ver os trechos e abrir o
+  documento; exporte em CSV ou PNG.
+- **Margem de códigos** no editor de texto: colchetes coloridos com o nome do código ao lado
+  de cada trecho codificado; trechos sobrepostos ficam em faixas lado a lado. Botão **Margem**
+  liga e desliga.
+
+### Ajustado
+
+- Arquivos CSV das Consultas agora começam com `codificando-`.
+
 ## [0.3.0] — novembro de 2026
 
 Rodada de usabilidade para pesquisadores iniciantes: menos botões, mais arrastar e soltar,

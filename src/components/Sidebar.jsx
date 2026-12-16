@@ -20,6 +20,7 @@ const GROUPS = [
     label: 'Analisar',
     items: [
       { key: 'consultas', label: 'Consultas', path: 'consultas', icon: 'query' },
+      { key: 'analysis', label: 'Análises', path: 'analysis', icon: 'analysis' },
       { key: 'networks', label: 'Redes', path: 'networks', icon: 'network' },
       { key: 'reports', label: 'Relatórios', path: 'reports', icon: 'reports' }
     ]

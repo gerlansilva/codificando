@@ -149,7 +149,7 @@ export default function Consultas () {
       rows.push([t?.name || '', r.page || '', r.codes.map((c) => c.name).join('; '), r.text, comment])
     }
     const slug = (activeQuery || 'consulta').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-    bridge.saveFile(`investigando-${slug || 'consulta'}.csv`, '\uFEFF' + rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8')
+    bridge.saveFile(`codificando-${slug || 'consulta'}.csv`, '\uFEFF' + rows.map((r) => r.map(csvCell).join(',')).join('\n'), 'text/csv;charset=utf-8')
   }
 
   return (

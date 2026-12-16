@@ -11,7 +11,7 @@ O fluxo tem três etapas, que aparecem na barra lateral e na tela do projeto:
 |---|---|---|
 | **1. Reunir os dados** | Importa entrevistas, artigos, documentos | Documentos |
 | **2. Codificar** | Marca trechos e dá nome ao que eles dizem | Editor, Códigos, Trechos, Comentários |
-| **3. Analisar** | Agrupa, cruza e relaciona os códigos | Consultas, Redes, Relatórios |
+| **3. Analisar** | Agrupa, cruza e relaciona os códigos | Consultas, Análises, Redes, Relatórios |
 
 ---
 
@@ -104,6 +104,8 @@ comentar ou excluir em lote. Um clique abre o trecho no documento.
 ## 6. Cruzar códigos
 
 ![Consultas](capturas/consultas.png)
+
+**Análises** mostra tabelas de calor (códigos por documento, cobertura, coocorrência, ordem) e cada célula abre os trechos. No texto, o botão **Margem** liga os colchetes coloridos com o nome do código.
 
 **Consultas** combina códigos (E, OU, NÃO) e responde perguntas como "em quais trechos
 *formação de professores* aparece junto com *dados reais*?". As consultas ficam salvas.
