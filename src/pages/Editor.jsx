@@ -361,7 +361,7 @@ export default function Editor ({ transcript, focusPage = null, focusExcerpt = n
       <span className="doc-find-icon" aria-hidden="true">⌕</span>
       <input
         className="doc-find-input"
-        placeholder="Buscar no documento…"
+        placeholder="Buscar no documento…" aria-label="Buscar no documento"
         value={findQuery}
         autoComplete="off"
         autoCorrect="off"
@@ -1002,6 +1002,7 @@ export default function Editor ({ transcript, focusPage = null, focusExcerpt = n
                   <button
                     className="icon-btn"
                     title="Informações do documento"
+                    aria-label="Informações do documento"
                     onClick={() => { setRenameValue(transcript.name); setParticipant(true) }}
                   >
                     ⓘ
@@ -1044,6 +1045,7 @@ export default function Editor ({ transcript, focusPage = null, focusExcerpt = n
                   <button
                     className="icon-btn"
                     title="Informações do documento"
+                    aria-label="Informações do documento"
                     onClick={() => { setRenameValue(transcript.name); setParticipant(true) }}
                   >
                     ⓘ
@@ -1172,6 +1174,7 @@ export default function Editor ({ transcript, focusPage = null, focusExcerpt = n
           <input
             className={'input' + (pendingSel ? ' input--attention' : '')}
             placeholder={pendingSel ? 'Digite o código e pressione Enter' : 'Buscar ou adicionar códigos'}
+            aria-label="Buscar ou adicionar códigos"
             value={panelQuery}
             onChange={(e) => setPanelQuery(e.target.value)}
             onKeyDown={(e) => {

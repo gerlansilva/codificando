@@ -214,6 +214,7 @@ export default function Codebook () {
                       <button
                         className="icon-btn"
                         title="Editar: nome, cor, hierarquia, mesclar, excluir"
+                        aria-label="Editar: nome, cor, hierarquia, mesclar, excluir"
                         onClick={(e) => { e.stopPropagation(); setManageCode(code) }}
                       >⋯</button>
                     </div>

@@ -265,12 +265,7 @@ button { font-family: inherit; }
   line-height: 1.2;
 }
 .btn:hover { background: var(--gray-50); }
-.btn--blue {
-  background: var(--blue);
-  border-color: var(--blue);
-  color: #fff;
-}
-.btn--blue:hover:not(:disabled) { background: #3f83d4; }
+.btn--blue { color: #fff; }
 .btn--blue:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn--block { width: 100%; display: block; }
 .btn--ghost { border-color: transparent; background: transparent; }
@@ -2016,10 +2011,8 @@ h1, h2, h3, .topbar h1, .pane-page h2 { font-family: var(--font-sans); color: va
 }
 
 /* botões e campos */
-.btn { border-radius: 9px; border: 1px solid var(--line); font-weight: 500; color: var(--text-body); background: #fff; }
+.btn { border-radius: 8px; border: 1px solid var(--line); font-weight: 500; color: var(--text-body); background: #fff; }
 .btn:hover { border-color: #cfdbea; background: #fafcff; }
-.btn--blue, .btn.btn--blue { background: var(--brand-blue); border-color: var(--brand-blue); color: #fff; }
-.btn--blue:hover, .btn.btn--blue:hover { background: #3d82d4; border-color: #3d82d4; }
 .input, textarea.input, select.input { border-radius: 9px; border-color: var(--line); background: #fff; }
 .input:focus, select.input:focus, textarea.input:focus { border-color: var(--brand-blue); box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.12); outline: none; }
 .field-label { font-size: 12px; color: var(--text-muted); }
@@ -3113,3 +3106,35 @@ body.is-drawing-area, body.is-drawing-area * { cursor: crosshair !important; use
 .an-table--flat .an-colhead span { writing-mode: horizontal-tb; transform: none; max-height: none; }
 .an-table--flat .an-cell { min-width: 96px; }
 .an-table--wide .an-colhead { min-width: 210px; }
+
+/* ---------- consistência de botões e controles (revisão UX) ---------- */
+button:focus-visible, [role="tab"]:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 2px solid #2f6db5; outline-offset: 2px;
+}
+.btn:disabled, .icon-btn:disabled, .rb:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn--ghost { border-color: var(--line); background: #fff; }
+.btn--ghost:hover { border-color: #cfdbea; background: #fafcff; }
+.btn--sm { min-height: 28px; }
+.icon-btn { min-width: 28px; min-height: 28px; }
+.ribbon-fold { min-width: 28px; min-height: 28px; }
+.rb-label { align-self: center; font-size: 11px; color: #5a6678; text-transform: uppercase; letter-spacing: .04em; padding: 0 4px; }
+.rb--text.is-on { background: #e8f0fb; color: #1c4f8f; border-color: #b9d0ee; }
+.saved-del { color: #5a6678; }
+.empty h2 { font-family: inherit; }
+.topbar h1 { flex: 0 1 auto; min-width: 8ch; }
+/* alvos mínimos, contraste e responsividade */
+.ribbon-fold { color: #5a6678; font-size: 13px; padding: 4px 8px; }
+.code-manage { color: #5a6678; min-width: 28px; min-height: 28px; }
+.doc-find-icon { color: #5a6678; }
+.drag-handle { color: #5a6678; }
+.an-cell.is-click { color: #1c4f8f; text-decoration: underline; }
+.bracket-label { min-height: 24px; display: inline-flex; align-items: center; }
+input[type="checkbox"] { width: 16px; height: 16px; }
+.rb--text { min-height: 51px; align-items: center; }
+.ribbon-tab { min-height: 28px; }
+.icon-btn { border-radius: 6px; }
+.me-sub-input { min-height: 28px; }
+@media (max-width: 1200px) {
+  .ws-stack--bottom { max-height: 38vh; }
+  .editor { min-width: 420px; }
+}

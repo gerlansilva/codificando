@@ -31,7 +31,6 @@ const MAX_STACK = 2
 
 export const LAYOUTS = {
   padrao: { label: 'Padrão', left: ['documents', 'codes'], right: [], bottom: [] },
-  codificar: { label: 'Codificar', left: ['documents', 'codes'], right: [], bottom: [] },
   analisar: { label: 'Analisar', left: ['documents'], right: ['snippets', 'comments'], bottom: ['consultas'] },
   foco: { label: 'Só o visualizador', left: [], right: [], bottom: [] }
 }
@@ -139,7 +138,7 @@ function DocList () {
         </button>
       ))}
       <button className="doc-pane-item doc-pane-add" onClick={() => navigate('/documents/new')}>
-        <span aria-hidden="true">＋</span><span>Importar documento</span>
+        <Icon name="import" size={14} /><span>Importar documento</span>
       </button>
     </div>
   )

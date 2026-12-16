@@ -264,7 +264,7 @@ export default function Consultas () {
               <span className="query-label">Texto</span>
               <input
                 className="input"
-                placeholder="conter no trecho…"
+                placeholder="conter no trecho…" aria-label="conter no trecho"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 style={{ maxWidth: 420 }}
@@ -327,6 +327,7 @@ export default function Consultas () {
                       <button
                         className="icon-btn"
                         title="Ações da citação"
+                        aria-label="Ações da citação"
                         onClick={(e) => setMenu({ x: e.clientX, y: e.clientY, quote: q })}
                       >
                         <Icon name="more" size={16} />
