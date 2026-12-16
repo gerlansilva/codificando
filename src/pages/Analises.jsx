@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react'
 import { useData, navigate } from '../App.jsx'
 import { flattenTree } from '../lib/codes.js'
 import {
-  buildQuotes, codesInDocuments, codeCoverage, cooccurrence, codeOrder, toCsv
+  buildQuotes, codesInDocuments, codeCoverage, cooccurrence, codeOrder, codeFrequencies, wordFrequencies, toCsv
 } from '../lib/analysis.js'
 import { tableToPng } from '../lib/tableImage.js'
 import { bridge } from '../lib/bridge.js'
@@ -10,9 +10,12 @@ import MultiPicker from '../components/MultiPicker.jsx'
 
 const TABS = [
   { key: 'docs', label: 'Códigos por documento', hint: 'Quantas citações cada código tem em cada documento.' },
+  { key: 'freq', label: 'Frequência de códigos', hint: 'Citações, documentos e cobertura média de cada código.' },
+  { key: 'matrix', label: 'Matriz de síntese', hint: 'Os trechos de cada código em cada documento, lado a lado, para você resumir e comparar.' },
   { key: 'cover', label: 'Cobertura', hint: 'Quanto de cada documento está marcado com o código (sobreposições contam uma vez).' },
   { key: 'co', label: 'Coocorrência', hint: 'Quantas vezes dois códigos aparecem juntos: na mesma citação ou em trechos que se sobrepõem.' },
-  { key: 'order', label: 'Ordem dos códigos', hint: 'Onde cada código aparece ao longo de cada documento, do início ao fim.' }
+  { key: 'order', label: 'Ordem dos códigos', hint: 'Onde cada código aparece ao longo de cada documento, do início ao fim.' },
+  { key: 'words', label: 'Frequência de palavras', hint: 'As palavras mais usadas nos documentos (palavras comuns como “de”, “que” ficam de fora).' }
 ]
 
 const AUTO_LIMIT = 20
@@ -33,6 +36,7 @@ export default function Analises () {
   const [picked, setPicked] = useState(() => new Set())
   const [pickedDocs, setPickedDocs] = useState(() => new Set())
   const [withChildren, setWithChildren] = useState(true)
+  const [onlyCoded, setOnlyCoded] = useState(false)
   const [picker, setPicker] = useState(null) // 'codes' | 'docs'
   const [anchor, setAnchor] = useState(null)
   const [cell, setCell] = useState(null) // { quoteIds, title }
@@ -73,8 +77,11 @@ export default function Analises () {
     if (tab === 'docs') return codesInDocuments(data, codeIds, docIds, opt)
     if (tab === 'cover') return codeCoverage(data, codeIds, docIds, opt)
     if (tab === 'co') return cooccurrence(data, codeIds, opt)
+    if (tab === 'freq') return codeFrequencies(data, codeIds, docIds, opt)
+    if (tab === 'matrix') return codesInDocuments(data, codeIds, docIds, opt)
+    if (tab === 'words') return wordFrequencies(data, docIds, { onlyCoded })
     return codeOrder(data, codeIds, docIds, opt)
-  }, [tab, data, codeIds.join(','), docIds.join(','), withChildren])
+  }, [tab, data, codeIds.join(','), docIds.join(','), withChildren, onlyCoded])
 
   const toggle = (setter) => (id) => setter((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
   const flash = (m) => { setNotice(m); setTimeout(() => setNotice(''), 3200) }
@@ -85,7 +92,55 @@ export default function Analises () {
 
   // ---- modelo de tabela (usado na tela, no CSV e no PNG) ----
   const model = useMemo(() => {
-    if (empty || !codeIds.length) return null
+    if (empty) return null
+    if (tab === 'words') {
+      if (!result.length) return null
+      const max = Math.max(1, ...result.map((w) => w.count))
+      return {
+        cols: ['Ocorrências', 'Documentos'],
+        rows: result.map((w) => ({
+          label: w.word, indent: 0,
+          cells: [{ text: w.count, value: w.count, ...heat(w.count, max) }, { text: w.docs, value: w.docs, fill: '#f3f4f6', ink: '#111827' }]
+        }))
+      }
+    }
+    if (!codeIds.length) return null
+    if (tab === 'freq') {
+      const maxQ = Math.max(1, ...codeIds.map((c) => result[c].quotes))
+      return {
+        cols: ['Citações', 'Documentos', 'Cobertura média'],
+        rows: rowsFlat.map((r) => {
+          const f = result[r.code.id]
+          return {
+            label: r.code.name, indent: r.depth, code: r.code,
+            cells: [
+              { text: f.quotes || '', value: f.quotes, quoteIds: f.quoteIds, ...heat(f.quotes, maxQ), title: r.code.name },
+              { text: f.docs || '', value: f.docs, fill: '#f3f4f6', ink: '#111827' },
+              { text: pct(f.coverage), value: f.coverage, fmt: 'pct', fill: '#f3f4f6', ink: '#111827' }
+            ]
+          }
+        })
+      }
+    }
+    if (tab === 'matrix') {
+      const snip = (id) => { const q = quoteById.get(id); return q ? (q.text || '').replace(/\s+/g, ' ').slice(0, 90) : '' }
+      return {
+        cols: docs.map((t) => t.name),
+        wide: true,
+        rows: rowsFlat.map((r) => ({
+          label: r.code.name, indent: r.depth, code: r.code,
+          cells: docs.map((t) => {
+            const ids = result.cells[r.code.id][t.id]
+            const first = ids.length ? snip(ids[0]) : ''
+            return {
+              text: first ? first + (first.length >= 90 ? '…' : '') + (ids.length > 1 ? `  (+${ids.length - 1})` : '') : '',
+              full: ids.map((id) => quoteById.get(id)?.text || '').join(' | '),
+              value: ids.length, quoteIds: ids, fill: ids.length ? '#f8fafc' : '#ffffff', ink: '#1f2937', title: `${r.code.name} · ${t.name}`
+            }
+          })
+        }))
+      }
+    }
     if (tab === 'docs') {
       const max = Math.max(1, ...codeIds.flatMap((c) => docIds.map((d) => result.cells[c][d].length)))
       return {
@@ -144,10 +199,10 @@ export default function Analises () {
       }
     }
     return null
-  }, [tab, result, rowsFlat, docs, empty])
+  }, [tab, result, rowsFlat, docs, empty, onlyCoded])
 
   const tableRows = () => model
-    ? [['', ...model.cols], ...model.rows.map((r) => [r.label, ...r.cells.map((c) => (c.fmt === 'pct' ? (c.value * 100).toFixed(1) + '%' : c.value || 0))])]
+    ? [['', ...model.cols], ...model.rows.map((r) => [r.label, ...r.cells.map((c) => (c.full != null ? c.full : c.fmt === 'pct' ? (c.value * 100).toFixed(1) + '%' : c.value || 0))])]
     : []
 
   const exportCsv = () => {
@@ -213,18 +268,26 @@ export default function Analises () {
                 <p className="an-hint">{tabInfo.hint} Clique numa célula para ver os trechos.</p>
 
                 <div className="an-controls">
-                  <button ref={codesBtn} className="btn" onClick={() => openPicker('codes', codesBtn)}>
-                    Códigos: {picked.size ? picked.size + ' escolhidos' : 'automático'}
-                  </button>
+                  {tab !== 'words' && (
+                    <button ref={codesBtn} className="btn" onClick={() => openPicker('codes', codesBtn)}>
+                      Códigos: {picked.size ? picked.size + ' escolhidos' : 'automático'}
+                    </button>
+                  )}
                   {tab !== 'co' && (
                     <button ref={docsBtn} className="btn" onClick={() => openPicker('docs', docsBtn)}>
                       Documentos: {pickedDocs.size ? pickedDocs.size + ' escolhidos' : 'todos'}
                     </button>
                   )}
-                  <label className="an-check">
+                  {tab === 'words' && (
+                    <label className="an-check">
+                      <input type="checkbox" checked={onlyCoded} onChange={(e) => setOnlyCoded(e.target.checked)} />
+                      Só os trechos codificados
+                    </label>
+                  )}
+                  {tab !== 'words' && (<label className="an-check">
                     <input type="checkbox" checked={withChildren} onChange={(e) => { setWithChildren(e.target.checked); setCell(null) }} />
                     Somar subcódigos no código-pai
-                  </label>
+                  </label>)}
                   {(picked.size > 0 || pickedDocs.size > 0) && (
                     <button className="btn--link" onClick={() => { setPicked(new Set()); setPickedDocs(new Set()) }}>limpar escolhas</button>
                   )}
@@ -232,11 +295,11 @@ export default function Analises () {
                 {autoCut && <p className="an-hint">Mostrando os {AUTO_LIMIT} primeiros códigos com citações. Use “Códigos” para escolher quais entram.</p>}
                 {notice && <div className="toast" role="status">{notice}</div>}
 
-                {!codeIds.length && <p className="an-hint">Nenhum código com citações para mostrar.</p>}
+                {tab !== 'words' && !codeIds.length && <p className="an-hint">Nenhum código com citações para mostrar.</p>}
 
                 {model && (
                   <div className="an-scroll">
-                    <table className={'an-table' + (tab === 'co' ? ' an-table--co' : '')}>
+                    <table className={'an-table' + (tab === 'co' ? ' an-table--co' : '') + (model.wide ? ' an-table--wide' : '') + ((model.wide || tab === 'freq' || tab === 'words') ? ' an-table--flat' : '')}>
                       <thead>
                         <tr>
                           <th className="an-corner" />
@@ -247,17 +310,17 @@ export default function Analises () {
                       </thead>
                       <tbody>
                         {model.rows.map((r) => (
-                          <tr key={r.code.id}>
+                          <tr key={r.code?.id || r.label}>
                             <th className="an-rowhead" style={{ paddingLeft: 8 + r.indent * 16 }} title={r.label}>
-                              <span className="code-dot" style={{ background: r.code.color }} /> {r.label}
+                              {r.code && <span className="code-dot" style={{ background: r.code.color }} />} {r.label}
                             </th>
                             {r.cells.map((c, i) => (
                               <td
                                 key={i}
-                                className={'an-cell' + (c.quoteIds?.length ? ' is-click' : '') + (cell?.key === r.code.id + ':' + i ? ' is-on' : '')}
+                                className={'an-cell' + (c.quoteIds?.length ? ' is-click' : '') + (cell?.key === (r.code?.id || r.label) + ':' + i ? ' is-on' : '')}
                                 style={{ background: c.fill, color: c.ink }}
                                 title={c.title}
-                                onClick={() => c.quoteIds?.length && setCell({ key: r.code.id + ':' + i, quoteIds: c.quoteIds, title: c.title })}
+                                onClick={() => c.quoteIds?.length && setCell({ key: (r.code?.id || r.label) + ':' + i, quoteIds: c.quoteIds, title: c.title })}
                               >{c.text}</td>
                             ))}
                           </tr>

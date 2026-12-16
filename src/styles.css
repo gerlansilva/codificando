@@ -3045,7 +3045,8 @@ body.is-drawing-area, body.is-drawing-area * { cursor: crosshair !important; use
   .ws-pane-body .net-body { flex-direction: column; min-height: 640px; }
   .ws-pane-body .net-canvas { min-height: 420px; }
   .ws-pane-body .net-side { width: auto; max-height: 260px; overflow: auto; }
-  .ws-pane-body .quote-table { min-width: 560px; }
+  .ws-pane-body .quote-table { min-width: 0; table-layout: auto; }
+  .ws-pane-body .quote-table th:nth-child(3), .ws-pane-body .quote-table td:nth-child(3), .ws-pane-body .quote-table th:nth-child(6), .ws-pane-body .quote-table td:nth-child(6) { display: none; }
 }
 
 /* abas da área principal */
@@ -3097,3 +3098,18 @@ body.is-drawing-area, body.is-drawing-area * { cursor: crosshair !important; use
 .doc-pane-item:hover { background: #eef3fa; }
 .doc-pane-item.is-active { background: #e4eefb; color: #1c64b8; font-weight: 600; }
 .doc-pane-add { color: #1c64b8; }
+
+/* páginas dentro dos painéis: compactas e sem a moldura de página cheia */
+.ws-pane-body .topbar { height: auto; min-height: 0; padding: 8px 10px; flex-wrap: wrap; gap: 6px; border-bottom: 0; position: static; }
+.ws-pane-body .topbar-actions { flex-wrap: wrap; gap: 6px; width: 100%; }
+.ws-pane-body .topbar-actions .input, .ws-pane-body .topbar-actions select { width: 100% !important; flex: 1 1 140px; min-width: 0; }
+.ws-pane-body .empty { padding: 24px 14px; min-height: 0; }
+.ws-pane-body .empty h2 { font-family: inherit; font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+.ws-pane-body .empty p { font-size: 12.5px; line-height: 1.5; margin: 0 0 12px; }
+.ws-pane-body .empty .btn { min-width: 0; }
+.ws-pane-body .page, .ws-pane-body .content-pad { padding-top: 4px; }
+.an-table--wide .an-cell { min-width: 210px; max-width: 280px; white-space: normal; text-align: left; vertical-align: top; font-size: 12px; line-height: 1.4; padding: 6px 8px; }
+.an-table--flat .an-colhead { height: 40px; max-width: none; vertical-align: middle; padding: 0 10px; }
+.an-table--flat .an-colhead span { writing-mode: horizontal-tb; transform: none; max-height: none; }
+.an-table--flat .an-cell { min-width: 96px; }
+.an-table--wide .an-colhead { min-width: 210px; }

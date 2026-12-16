@@ -33,7 +33,7 @@ export default function Ribbon ({ route, api, commentCount, onOpenProjectMenu })
   const go = (p) => navigate('/' + p)
   const isRoute = (n) => route.name === n
   const paneBtn = (key, icon) => (
-    <Btn key={key} icon={icon} label={PANES[key].label} active={!!api.where(key)} onClick={() => api.toggle(key)} title={(api.where(key) ? 'Ocultar ' : 'Mostrar ') + PANES[key].label} drag={key} />
+    <Btn key={key} icon={icon} label={PANES[key].label} active={!!api.where(key) && !(key === 'codes' && route.name === 'transcript')} onClick={() => api.toggle(key)} title={key === 'codes' && route.name === 'transcript' ? 'Com um documento aberto, os códigos já aparecem ao lado do texto' : (api.where(key) ? 'Ocultar ' : 'Mostrar ') + PANES[key].label} drag={key} />
   )
 
   return (
@@ -48,10 +48,9 @@ export default function Ribbon ({ route, api, commentCount, onOpenProjectMenu })
         <div className="ribbon-body">
           {tab === 'Início' && (
             <>
-              <Btn icon="home" label="Projeto" onClick={onOpenProjectMenu} title="Menu do projeto: renomear, abrir, salvar, senha" />
+              <Btn icon="pen" label="Projeto" onClick={onOpenProjectMenu} title="Menu do projeto: renomear, abrir, salvar, senha" />
               <Btn icon="documents" label="Importar" onClick={() => go('documents/new')} />
               <Btn icon="search" label="Buscar" active={isRoute('search')} onClick={() => go('search')} />
-              <Btn icon="codes" label="Livro de códigos" active={isRoute('codes')} onClick={() => go('codes')} title="Abrir o livro de códigos no visualizador" />
               <Btn icon="home" label="Visão geral" active={isRoute('home')} onClick={() => go('home')} />
               <Btn icon="settings" label="Configurações" active={isRoute('settings')} onClick={() => go('settings')} />
             </>
@@ -84,7 +83,6 @@ export default function Ribbon ({ route, api, commentCount, onOpenProjectMenu })
               <Btn icon="settings" label="Sobre" onClick={() => go('settings')} title="Versão, autoria e backups" />
             </>
           )}
-          {commentCount > 0 && tab === 'Exibir' && null}
         </div>
       )}
     </div>

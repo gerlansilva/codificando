@@ -73,3 +73,33 @@ describe('análises', () => {
     expect(toCsv([['a"b', 1]])).toBe('"a""b","1"')
   })
 })
+
+import { wordFrequencies, codeFrequencies } from '../analysis.js'
+
+describe('frequências', () => {
+  const data = {
+    codes: [{ id: 'c1', name: 'A', parentId: null }],
+    transcripts: [
+      { id: 't1', name: 'D1', body: 'A escola usa gráficos. Os gráficos ajudam a escola.', rendererType: 'text' },
+      { id: 't2', name: 'D2', body: 'Gráficos de barras', rendererType: 'text' }
+    ],
+    excerpts: [{ id: 'e1', quoteId: 'q1', transcriptId: 't1', codeId: 'c1', start: 0, end: 20, text: 'A escola usa gráfic' }]
+  }
+  it('conta palavras, ignora palavras comuns e conta documentos', () => {
+    const r = wordFrequencies(data, ['t1', 't2'])
+    expect(r[0]).toEqual({ word: 'gráficos', count: 3, docs: 2 })
+    expect(r.find((x) => x.word === 'escola').count).toBe(2)
+    expect(r.find((x) => x.word === 'os')).toBeUndefined()
+  })
+  it('só trechos codificados', () => {
+    const r = wordFrequencies(data, ['t1', 't2'], { onlyCoded: true })
+    expect(r.map((x) => x.word)).toContain('escola')
+    expect(r.find((x) => x.word === 'ajudam')).toBeUndefined()
+  })
+  it('frequência por código', () => {
+    const f = codeFrequencies(data, ['c1'], ['t1', 't2'])
+    expect(f.c1.quotes).toBe(1)
+    expect(f.c1.docs).toBe(1)
+    expect(f.c1.quoteIds).toEqual(['q1'])
+  })
+})

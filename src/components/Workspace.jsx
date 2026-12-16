@@ -30,7 +30,7 @@ const clamp = (side, n) => Math.min(LIMITS[side][1], Math.max(LIMITS[side][0], n
 const MAX_STACK = 2
 
 export const LAYOUTS = {
-  padrao: { label: 'Padrão', left: ['documents', 'codes'], right: ['snippets'], bottom: [] },
+  padrao: { label: 'Padrão', left: ['documents', 'codes'], right: [], bottom: [] },
   codificar: { label: 'Codificar', left: ['documents', 'codes'], right: [], bottom: [] },
   analisar: { label: 'Analisar', left: ['documents'], right: ['snippets', 'comments'], bottom: ['consultas'] },
   foco: { label: 'Só o visualizador', left: [], right: [], bottom: [] }
@@ -192,7 +192,7 @@ function Stack ({ side, views, size, folded, api }) {
 }
 
 /** Mesa de trabalho: painéis à esquerda, visualizador no centro, painéis à direita e embaixo. */
-export default function Workspace ({ children, api, hideCodes, off }) {
+export default function Workspace ({ children, api, hideCodes, off, routeName }) {
   const { docks } = api
   const [dragging, setDragging] = useState(false)
   const [over, setOver] = useState(null)
@@ -212,7 +212,8 @@ export default function Workspace ({ children, api, hideCodes, off }) {
 
   if (off) return <div className="workspace"><div className="ws-row"><div className="ws-main">{children}</div></div></div>
 
-  const visible = (side) => docks.views[side].filter((v) => !(hideCodes && v === 'codes'))
+  // não repete no painel a tela que já está no visualizador, nem os códigos quando o editor já os mostra
+  const visible = (side) => docks.views[side].filter((v) => !(hideCodes && v === 'codes') && v !== routeName)
   const L = visible('left')
   const R = visible('right')
   const B = visible('bottom')

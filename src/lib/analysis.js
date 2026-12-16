@@ -253,3 +253,58 @@ export function toCsv (rows) {
   const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
   return rows.map((r) => r.map(cell).join(',')).join('\r\n')
 }
+
+// ---------------------------------------------------------------------------
+// Frequência de palavras
+
+const STOP = new Set(('a o as os um uma uns umas de do da dos das em no na nos nas por para com sem sob sobre entre até ' +
+  'e ou mas que se como mais menos muito muita muitos muitas já não nem também só então assim quando onde ' +
+  'ao aos à às pelo pela pelos pelas num numa isso isto esse essa esses essas este esta estes estas aquele aquela ' +
+  'eu tu ele ela nós vocês eles elas me te lhe nos lhes meu minha seu sua nosso nossa ' +
+  'ser é são foi era eram será sido estar está estão estava estavam tem têm tinha ter há haver ' +
+  'the of and to in a is that for it with as on by an be this are or at from').split(/\s+/))
+
+export const normalizeWord = (w) => w.toLowerCase()
+
+/**
+ * Conta palavras nos documentos (ou só nos trechos codificados).
+ * Devolve [{ word, count, docs }] em ordem decrescente de ocorrências.
+ */
+export function wordFrequencies (data, docIds, { onlyCoded = false, minLength = 3, limit = 60, stopwords = true } = {}) {
+  const ids = new Set(docIds)
+  const counts = new Map()
+  const addText = (text, docId) => {
+    const words = text.toLowerCase().match(/[\p{L}][\p{L}'’-]*/gu) || []
+    for (const w of words) {
+      if (w.length < minLength) continue
+      if (stopwords && STOP.has(w)) continue
+      let e = counts.get(w)
+      if (!e) { e = { word: w, count: 0, docSet: new Set() }; counts.set(w, e) }
+      e.count++
+      e.docSet.add(docId)
+    }
+  }
+  if (onlyCoded) {
+    for (const q of buildQuotes(data)) if (ids.has(q.transcriptId) && q.text) addText(q.text, q.transcriptId)
+  } else {
+    for (const t of data.transcripts) if (ids.has(t.id) && t.body) addText(t.body, t.id)
+  }
+  return [...counts.values()]
+    .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word))
+    .slice(0, limit)
+    .map((e) => ({ word: e.word, count: e.count, docs: e.docSet.size }))
+}
+
+/** Frequência por código: citações, documentos em que aparece e cobertura média. */
+export function codeFrequencies (data, codeIds, docIds, { withChildren = true } = {}) {
+  const cells = codesInDocuments(data, codeIds, docIds, { withChildren })
+  const cover = codeCoverage(data, codeIds, docIds, { withChildren })
+  const out = {}
+  for (const c of codeIds) {
+    const quoteIds = [...new Set(docIds.flatMap((d) => cells.cells[c][d]))]
+    const inDocs = docIds.filter((d) => cells.cells[c][d].length > 0).length
+    const avg = docIds.length ? docIds.reduce((a, d) => a + cover[c][d], 0) / docIds.length : 0
+    out[c] = { quotes: cells.totals[c] || 0, docs: inDocs, coverage: avg, quoteIds }
+  }
+  return out
+}

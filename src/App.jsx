@@ -848,7 +848,7 @@ export default function App () {
             </div>
           </div>
           <Ribbon route={route} api={dockApi} commentCount={(data.memos || []).filter((m) => m.kind === 'comment' && (m.text || '').trim()).length} onOpenProjectMenu={() => setProjectMenu(true)} />
-          <Workspace api={dockApi} off={route.name === 'print'} hideCodes={route.name === 'transcript'}>
+          <Workspace api={dockApi} routeName={route.name} off={route.name === 'print'} hideCodes={route.name === 'transcript'}>
               {route.name === 'home' && <Home />}
               {route.name === 'transcripts' && <Transcripts />}
               {route.name === 'documents' && <Transcripts />}
