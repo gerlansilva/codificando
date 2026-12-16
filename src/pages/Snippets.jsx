@@ -229,8 +229,8 @@ export default function Snippets () {
                     </button>
                   )}
                   <button className="batch-btn" onClick={() => setBatch('comment')}>Comentar…</button>
-                  <button className="batch-btn batch-danger" onClick={batchRemove}>Excluir</button>
-                  <button className="batch-btn batch-clear" onClick={() => setSelected(new Set())}>Limpar</button>
+                  <button className="batch-btn batch-danger" onClick={batchRemove}>Excluir citações</button>
+                  <button className="batch-btn batch-clear" onClick={() => setSelected(new Set())}>Limpar seleção</button>
                 </div>
               )}
 

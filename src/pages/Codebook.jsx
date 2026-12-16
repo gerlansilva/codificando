@@ -371,9 +371,9 @@ export default function Codebook () {
                         style={{ color: 'var(--error-text)' }}
                         onClick={() => { removeExcerpts([...picked]); setPicked(new Set()) }}
                       >
-                        Remover
+                        Excluir citações
                       </button>
-                      <button className="btn btn--sm" onClick={() => setPicked(new Set())}>Limpar</button>
+                      <button className="btn btn--sm" onClick={() => setPicked(new Set())}>Limpar seleção</button>
                     </div>
                   )}
 
