@@ -12,6 +12,8 @@
   de cada trecho codificado; trechos sobrepostos ficam em faixas lado a lado. Botão **Margem**
   liga e desliga.
 
+- **Painel lateral** (estilo ATLAS.ti): botão **▥ Painel lateral** no alto, ou Alt+clique em qualquer item do menu, abre Códigos, Trechos, Comentários, Consultas, Análises, Redes ou Relatórios ao lado da tela atual. Largura ajustável e lembrada; clicar num trecho no painel abre o documento na área principal.
+
 ### Ajustado
 
 - Arquivos CSV das Consultas agora começam com `codificando-`.
