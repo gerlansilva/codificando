@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { navigate } from '../App.jsx'
+import { navigate, useData } from '../App.jsx'
+import Icon from './Icon.jsx'
 import Codebook from '../pages/Codebook.jsx'
 import Snippets from '../pages/Snippets.jsx'
 import Comments from '../pages/Comments.jsx'
@@ -8,37 +9,54 @@ import Analises from '../pages/Analises.jsx'
 import Networks from '../pages/Networks.jsx'
 import Reports from '../pages/Reports.jsx'
 
-export const DOCK_VIEWS = {
-  codes: 'Códigos',
-  snippets: 'Trechos',
-  comments: 'Comentários',
-  consultas: 'Consultas',
-  analysis: 'Análises',
-  networks: 'Redes',
-  reports: 'Relatórios'
+/** Telas que podem ficar acopladas em painéis, com o lado padrão de cada uma. */
+export const PANES = {
+  documents: { label: 'Documentos', side: 'left' },
+  codes: { label: 'Códigos', side: 'left' },
+  snippets: { label: 'Trechos', side: 'right' },
+  comments: { label: 'Comentários', side: 'right' },
+  consultas: { label: 'Consultas', side: 'bottom' },
+  analysis: { label: 'Análises', side: 'right' },
+  networks: { label: 'Redes', side: 'right' },
+  reports: { label: 'Relatórios', side: 'right' }
 }
+export const DOCK_VIEWS = Object.fromEntries(Object.entries(PANES).map(([k, v]) => [k, v.label]))
 
 export const DRAG_TYPE = 'application/x-codificando-view'
-const KEY = 'codificando.docks.v2'
-const LIMITS = { right: [320, 900, 460], bottom: [160, 600, 300] }
+const KEY = 'codificando.ws.v3'
+const SIDES = ['left', 'right', 'bottom']
+const LIMITS = { left: [200, 520], right: [280, 900], bottom: [140, 600] }
 const clamp = (side, n) => Math.min(LIMITS[side][1], Math.max(LIMITS[side][0], n))
+const MAX_STACK = 2
 
-const EMPTY = { right: null, bottom: null, size: { right: 460, bottom: 300 }, folded: { right: false, bottom: false } }
+export const LAYOUTS = {
+  padrao: { label: 'Padrão', left: ['documents', 'codes'], right: ['snippets'], bottom: [] },
+  codificar: { label: 'Codificar', left: ['documents', 'codes'], right: [], bottom: [] },
+  analisar: { label: 'Analisar', left: ['documents'], right: ['snippets', 'comments'], bottom: ['consultas'] },
+  foco: { label: 'Só o visualizador', left: [], right: [], bottom: [] }
+}
+
+const fresh = () => ({
+  views: { left: [...LAYOUTS.padrao.left], right: [...LAYOUTS.padrao.right], bottom: [] },
+  size: { left: 250, right: 380, bottom: 280 },
+  folded: { left: false, right: false, bottom: false }
+})
 
 function load () {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || 'null')
-    if (!v) return EMPTY
-    return {
-      right: DOCK_VIEWS[v.right] ? v.right : null,
-      bottom: DOCK_VIEWS[v.bottom] ? v.bottom : null,
-      size: { right: clamp('right', v.size?.right || 460), bottom: clamp('bottom', v.size?.bottom || 300) },
-      folded: { right: !!v.folded?.right, bottom: !!v.folded?.bottom }
+    if (!v) return fresh()
+    const d = fresh()
+    for (const s of SIDES) {
+      d.views[s] = (v.views?.[s] || []).filter((x) => PANES[x]).slice(0, MAX_STACK)
+      d.size[s] = clamp(s, v.size?.[s] || d.size[s])
+      d.folded[s] = !!v.folded?.[s]
     }
-  } catch { return EMPTY }
+    return d
+  } catch { return fresh() }
 }
 
-/** Estado dos painéis acoplados: um à direita e um embaixo, cada um com tamanho próprio. */
+/** Estado dos painéis: até duas telas empilhadas em cada lado (esquerda, direita, embaixo). */
 export function useDocks () {
   const [docks, setDocks] = useState(load)
   const update = useCallback((fn) => {
@@ -48,40 +66,88 @@ export function useDocks () {
       return n
     })
   }, [])
-  const open = useCallback((view, side = 'right') => {
-    if (!DOCK_VIEWS[view]) return
-    update((d) => ({ ...d, [side]: view, folded: { ...d.folded, [side]: false } }))
+  const strip = (views, view) => Object.fromEntries(SIDES.map((s) => [s, views[s].filter((x) => x !== view)]))
+  const open = useCallback((view, side) => {
+    if (!PANES[view]) return
+    const to = side || PANES[view].side
+    update((d) => {
+      const views = strip(d.views, view)
+      views[to] = [...views[to], view].slice(-MAX_STACK)
+      return { ...d, views, folded: { ...d.folded, [to]: false } }
+    })
   }, [update])
-  const close = useCallback((side) => update((d) => ({ ...d, [side]: null })), [update])
+  const close = useCallback((view) => update((d) => ({ ...d, views: strip(d.views, view) })), [update])
+  const where = useCallback((view) => SIDES.find((s) => docks.views[s].includes(view)) || null, [docks])
+  const toggle = useCallback((view) => {
+    const s = SIDES.find((x) => docks.views[x].includes(view))
+    if (s) close(view); else open(view)
+  }, [docks, open, close])
   const toggleFold = useCallback((side) => update((d) => ({ ...d, folded: { ...d.folded, [side]: !d.folded[side] } })), [update])
+  const applyLayout = useCallback((name) => {
+    const l = LAYOUTS[name]
+    if (!l) return
+    update((d) => ({ ...d, views: { left: [...l.left], right: [...l.right], bottom: [...l.bottom] }, folded: { left: false, right: false, bottom: false } }))
+  }, [update])
+  const reset = useCallback(() => update(() => fresh()), [update])
   const resize = useCallback((side, e) => {
     e.preventDefault()
-    const start = side === 'right' ? e.clientX : e.clientY
+    const horizontal = side !== 'bottom'
+    const start = horizontal ? e.clientX : e.clientY
     let startSize = 0
     update((d) => { startSize = d.size[side]; return d })
-    let last = null
+    let moved = false
     const onMove = (ev) => {
-      const delta = (side === 'right' ? ev.clientX : ev.clientY) - start
-      last = clamp(side, startSize - delta)
-      setDocks((d) => ({ ...d, size: { ...d.size, [side]: last } }))
+      const delta = (horizontal ? ev.clientX : ev.clientY) - start
+      const next = clamp(side, side === 'left' ? startSize + delta : startSize - delta)
+      moved = true
+      setDocks((d) => ({ ...d, size: { ...d.size, [side]: next } }))
     }
     const onUp = () => {
       document.removeEventListener('mousemove', onMove)
       document.removeEventListener('mouseup', onUp)
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
-      if (last != null) update((d) => d)
+      if (moved) update((d) => d)
     }
-    document.body.style.cursor = side === 'right' ? 'col-resize' : 'row-resize'
+    document.body.style.cursor = horizontal ? 'col-resize' : 'row-resize'
     document.body.style.userSelect = 'none'
     document.addEventListener('mousemove', onMove)
     document.addEventListener('mouseup', onUp)
   }, [update])
-  return { docks, open, close, toggleFold, resize }
+  return { docks, open, close, toggle, where, toggleFold, applyLayout, reset, resize }
+}
+
+function currentDocId () {
+  const m = (window.location.hash || '').match(/^#\/documents\/([^/?]+)/)
+  return m && m[1] !== 'new' ? m[1] : null
+}
+
+function DocList () {
+  const { data } = useData()
+  const [active, setActive] = useState(currentDocId)
+  useEffect(() => {
+    const f = () => setActive(currentDocId())
+    window.addEventListener('hashchange', f)
+    return () => window.removeEventListener('hashchange', f)
+  }, [])
+  return (
+    <div className="doc-pane">
+      {data.transcripts.map((t) => (
+        <button key={t.id} className={'doc-pane-item' + (active === t.id ? ' is-active' : '')} onClick={() => navigate('/documents/' + t.id)} title={t.name}>
+          <Icon name="documents" size={14} />
+          <span>{t.name}</span>
+        </button>
+      ))}
+      <button className="doc-pane-item doc-pane-add" onClick={() => navigate('/documents/new')}>
+        <span aria-hidden="true">＋</span><span>Importar documento</span>
+      </button>
+    </div>
+  )
 }
 
 function View ({ view }) {
   switch (view) {
+    case 'documents': return <DocList />
     case 'codes': return <Codebook />
     case 'snippets': return <Snippets />
     case 'comments': return <Comments />
@@ -93,34 +159,39 @@ function View ({ view }) {
   }
 }
 
-function Pane ({ side, view, size, folded, api, hideCodes }) {
-  const views = Object.entries(DOCK_VIEWS).filter(([k]) => !(hideCodes && k === 'codes' && k !== view))
-  const style = side === 'right' ? { width: folded ? 40 : size } : { height: folded ? 38 : size }
-  return (
-    <>
-      {!folded && <div className={'ws-splitter ws-splitter--' + side} onMouseDown={(e) => api.resize(side, e)} title="Arraste para ajustar o tamanho" />}
-      <aside className={'ws-dock ws-dock--' + side + (folded ? ' is-folded' : '')} style={style} aria-label={'Painel ' + (side === 'right' ? 'à direita' : 'embaixo') + ': ' + DOCK_VIEWS[view]}>
-        <div className="ws-dock-head">
-          {!folded && (
-            <select value={view} aria-label="Tela do painel" onChange={(e) => api.open(e.target.value, side)}>
-              {views.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-            </select>
-          )}
-          {folded && side === 'right' && <span className="ws-dock-vtitle">{DOCK_VIEWS[view]}</span>}
-          {folded && side === 'bottom' && <strong className="ws-dock-title">{DOCK_VIEWS[view]}</strong>}
-          <button className="icon-btn" title={folded ? 'Expandir painel' : 'Recolher painel'} aria-label={folded ? 'Expandir painel' : 'Recolher painel'} onClick={() => api.toggleFold(side)}>
-            {side === 'right' ? (folded ? '‹' : '›') : (folded ? '▴' : '▾')}
-          </button>
-          {!folded && <button className="icon-btn" title="Abrir como tela principal" aria-label="Abrir como tela principal" onClick={() => { api.close(side); navigate('/' + view) }}>⤢</button>}
-          {!folded && <button className="icon-btn" title="Fechar painel" aria-label="Fechar painel" onClick={() => api.close(side)}>×</button>}
-        </div>
-        {!folded && <div className="ws-dock-body"><View view={view} /></div>}
-      </aside>
-    </>
+function Stack ({ side, views, size, folded, api }) {
+  const horizontal = side !== 'bottom'
+  const style = horizontal ? { width: folded ? 36 : size } : { height: folded ? 36 : size }
+  const splitter = !folded && (
+    <div className={'ws-splitter ws-splitter--' + side} onMouseDown={(e) => api.resize(side, e)} title="Arraste para ajustar o tamanho" />
   )
+  const body = (
+    <aside className={'ws-stack ws-stack--' + side + (folded ? ' is-folded' : '') + (side === 'bottom' ? ' ws-stack--row' : '')} style={style} aria-label={'Painéis ' + side}>
+      {folded
+        ? (
+          <button className="ws-unfold" title="Expandir painéis" aria-label="Expandir painéis" onClick={() => api.toggleFold(side)}>
+            {side === 'left' ? '›' : side === 'right' ? '‹' : '▴'}
+          </button>
+          )
+        : views.map((v, i) => (
+          <section className="ws-pane" key={v} aria-label={PANES[v].label}>
+            <header className="ws-pane-head">
+              <strong>{PANES[v].label}</strong>
+              <span className="ws-pane-actions">
+                {i === 0 && <button className="icon-btn" title="Recolher" aria-label="Recolher" onClick={() => api.toggleFold(side)}>{side === 'left' ? '‹' : side === 'right' ? '›' : '▾'}</button>}
+                {v !== 'documents' && <button className="icon-btn" title="Abrir no visualizador" aria-label="Abrir no visualizador" onClick={() => { api.close(v); navigate('/' + v) }}>⤢</button>}
+                <button className="icon-btn" title="Fechar painel" aria-label="Fechar painel" onClick={() => api.close(v)}>×</button>
+              </span>
+            </header>
+            <div className="ws-pane-body"><View view={v} /></div>
+          </section>
+        ))}
+    </aside>
+  )
+  return side === 'left' ? <>{body}{splitter}</> : <>{splitter}{body}</>
 }
 
-/** Área de trabalho: tela principal + painel à direita + painel embaixo. Arrastar um item do menu até a borda acopla. */
+/** Mesa de trabalho: painéis à esquerda, visualizador no centro, painéis à direita e embaixo. */
 export default function Workspace ({ children, api, hideCodes, off }) {
   const { docks } = api
   const [dragging, setDragging] = useState(false)
@@ -141,6 +212,11 @@ export default function Workspace ({ children, api, hideCodes, off }) {
 
   if (off) return <div className="workspace"><div className="ws-row"><div className="ws-main">{children}</div></div></div>
 
+  const visible = (side) => docks.views[side].filter((v) => !(hideCodes && v === 'codes'))
+  const L = visible('left')
+  const R = visible('right')
+  const B = visible('bottom')
+
   const zone = (side) => (
     <div
       className={'ws-dropzone ws-dropzone--' + side + (over === side ? ' is-over' : '')}
@@ -149,22 +225,23 @@ export default function Workspace ({ children, api, hideCodes, off }) {
       onDrop={(e) => {
         e.preventDefault()
         const view = e.dataTransfer.getData(DRAG_TYPE)
-        if (view && !(hideCodes && view === 'codes')) api.open(view, side)
+        if (view) api.open(view, side)
         setDragging(false); setOver(null)
       }}
-    >
-      <span>{side === 'right' ? 'Soltar aqui: abrir à direita' : 'Soltar aqui: abrir embaixo'}</span>
-    </div>
+    ><span>{{ left: 'Soltar: abrir à esquerda', right: 'Soltar: abrir à direita', bottom: 'Soltar: abrir embaixo' }[side]}</span></div>
   )
 
   return (
     <div className="workspace">
       <div className="ws-row">
-        <div className="ws-main">{children}</div>
-        {docks.right && <Pane side="right" view={docks.right} size={docks.size.right} folded={docks.folded.right} api={api} hideCodes={hideCodes} />}
+        {L.length > 0 && <Stack side="left" views={L} size={docks.size.left} folded={docks.folded.left} api={api} />}
+        <div className="ws-center">
+          <div className="ws-main">{children}</div>
+          {B.length > 0 && <Stack side="bottom" views={B} size={docks.size.bottom} folded={docks.folded.bottom} api={api} />}
+        </div>
+        {R.length > 0 && <Stack side="right" views={R} size={docks.size.right} folded={docks.folded.right} api={api} />}
       </div>
-      {docks.bottom && <Pane side="bottom" view={docks.bottom} size={docks.size.bottom} folded={docks.folded.bottom} api={api} hideCodes={hideCodes} />}
-      {dragging && (<>{zone('right')}{zone('bottom')}</>)}
+      {dragging && (<>{zone('left')}{zone('right')}{zone('bottom')}</>)}
     </div>
   )
 }

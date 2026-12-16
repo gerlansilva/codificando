@@ -4,8 +4,9 @@ import { deleteBinary } from './lib/files.js'
 import { moveCode as moveCodeFn, nextColor, mergeCodeList } from './lib/codes.js'
 import { bridge } from './lib/bridge.js'
 import { modKey } from './lib/platform.js'
-import Workspace, { DOCK_VIEWS, useDocks } from './components/Workspace.jsx'
-import Sidebar from './components/Sidebar.jsx'
+import Workspace, { useDocks } from './components/Workspace.jsx'
+import Ribbon from './components/Ribbon.jsx'
+import Logo from './components/Logo.jsx'
 import AddTranscript from './pages/AddTranscript.jsx'
 import Transcripts from './pages/Transcripts.jsx'
 import Editor from './pages/Editor.jsx'
@@ -71,7 +72,6 @@ export function navigate (path) {
 export default function App () {
   const [route, setRoute] = useState(parseHash)
   const dockApi = useDocks()
-  const [dockMenu, setDockMenu] = useState(false)
   const [saveError, setSaveError] = useState(null)
   const [fileNotice, setFileNotice] = useState(null)
   const [startNotice, setStartNotice] = useState(null)
@@ -699,26 +699,6 @@ export default function App () {
     }
   }), [data, settings, startNotice, protectedNow, requestPasswordAction, update, openProjectAt, reloadProject, askSaveProtection])
 
-  // abas da área principal: cada documento ou ferramenta aberta vira uma aba
-  const [tabs, setTabs] = useState([])
-  const currentTab = route.name === 'transcript' && route.id
-    ? { key: 'documents/' + route.id, path: '/documents/' + route.id }
-    : DOCK_VIEWS[route.name] ? { key: route.name, path: '/' + route.name } : null
-  useEffect(() => {
-    if (!currentTab) return
-    setTabs((t) => (t.some((x) => x.key === currentTab.key) ? t : [...t, currentTab]))
-  }, [currentTab?.key]) // eslint-disable-line react-hooks/exhaustive-deps
-  const tabLabel = (t) => (t.key.startsWith('documents/')
-    ? (data?.transcripts.find((x) => x.id === t.key.slice(10))?.name || null)
-    : DOCK_VIEWS[t.key])
-  const visibleTabs = tabs.filter((t) => tabLabel(t))
-  const closeTab = (key) => {
-    const idx = visibleTabs.findIndex((t) => t.key === key)
-    const rest = visibleTabs.filter((t) => t.key !== key)
-    setTabs(rest)
-    if (currentTab?.key === key) navigate(rest.length ? rest[Math.min(idx, rest.length - 1)].path : '/home')
-  }
-
   if (!ready) {
     return <div style={{ padding: 40, fontFamily: 'Helvetica Neue, sans-serif' }}>Carregando…</div>
   }
@@ -761,22 +741,11 @@ export default function App () {
           <button onClick={() => setFileNotice(null)}>Dispensar</button>
         </div>
       )}
-      <div className={'app' + (collapsed ? ' sidebar-collapsed' : '')}>
+      <div className="app app--bench sidebar-collapsed">
         <div className="drag-strip" />
-        {collapsed && (
-          <button className="sidebar-reopen" title={`Mostrar menu (${modKey('B')})`} onClick={() => setCollapsed(false)}>
-            <span aria-hidden="true">☰</span>
-          </button>
-        )}
-        <Sidebar
-          route={route}
-          collapsed={collapsed}
-          onCollapse={() => setCollapsed(true)}
-          onDock={(v, side) => { if (!(v === 'codes' && route.name === 'transcript')) dockApi.open(v, side) }}
-          docks={dockApi.docks}
-        />
         <main className="content">
           <div className="app-top">
+            <button className="app-brand" onClick={() => navigate('/home')} title="Visão geral do projeto"><Logo size={24} /><span>Codificando</span></button>
             <div className="app-project-wrap">
               {editingProject
                 ? (
@@ -875,49 +844,10 @@ export default function App () {
               )}
             </div>
             <div className="app-top-right">
-              <div className="dock-wrap">
-                <button
-                  className={'btn btn--ghost btn--sm' + ((dockApi.docks.right || dockApi.docks.bottom) ? ' is-on' : '')}
-                  title="Abrir telas ao lado ou embaixo (também: Alt+clique no menu, ou arraste um item do menu até a borda)"
-                  aria-expanded={dockMenu}
-                  onClick={() => setDockMenu((v) => !v)}
-                >▥ Painéis</button>
-                {dockMenu && (
-                  <div className="dropdown-menu dock-menu" onClick={(e) => e.stopPropagation()}>
-                    {Object.entries(DOCK_VIEWS).filter(([k]) => k !== route.name && !(k === 'codes' && route.name === 'transcript')).map(([k, label]) => (
-                      <div className="dock-row" key={k}>
-                        <span>{label}</span>
-                        <button className={dockApi.docks.right === k ? 'is-on' : ''} title="Abrir à direita" onClick={() => { dockApi.open(k, 'right'); setDockMenu(false) }}>▕ Direita</button>
-                        <button className={dockApi.docks.bottom === k ? 'is-on' : ''} title="Abrir embaixo" onClick={() => { dockApi.open(k, 'bottom'); setDockMenu(false) }}>▁ Embaixo</button>
-                      </div>
-                    ))}
-                    {(dockApi.docks.right || dockApi.docks.bottom) && (
-                      <button onClick={() => { dockApi.close('right'); dockApi.close('bottom'); setDockMenu(false) }}>Fechar todos os painéis</button>
-                    )}
-                  </div>
-                )}
-              </div>
               <SaveStatus />
             </div>
           </div>
-          {visibleTabs.length > 1 && route.name !== 'print' && (
-            <div className="tabbar" role="tablist" aria-label="Telas abertas">
-              {visibleTabs.map((t) => (
-                <div
-                  key={t.key}
-                  role="tab"
-                  aria-selected={currentTab?.key === t.key}
-                  className={'tab' + (currentTab?.key === t.key ? ' is-active' : '')}
-                  onClick={() => navigate(t.path)}
-                  onAuxClick={(e) => { if (e.button === 1) closeTab(t.key) }}
-                  title={tabLabel(t)}
-                >
-                  <span className="tab-label">{tabLabel(t)}</span>
-                  <button className="tab-close" aria-label={'Fechar ' + tabLabel(t)} onClick={(e) => { e.stopPropagation(); closeTab(t.key) }}>×</button>
-                </div>
-              ))}
-            </div>
-          )}
+          <Ribbon route={route} api={dockApi} commentCount={(data.memos || []).filter((m) => m.kind === 'comment' && (m.text || '').trim()).length} onOpenProjectMenu={() => setProjectMenu(true)} />
           <Workspace api={dockApi} off={route.name === 'print'} hideCodes={route.name === 'transcript'}>
               {route.name === 'home' && <Home />}
               {route.name === 'transcripts' && <Transcripts />}
