@@ -4,6 +4,7 @@ import Logo from './Logo.jsx'
 import Icon from './Icon.jsx'
 import wordmark from '../assets/codificando-wordmark.png'
 import { modKey } from '../lib/platform.js'
+import { DRAG_TYPE } from './Workspace.jsx'
 
 // Navegação agrupada pelas etapas do trabalho analítico (dados → codificar → analisar),
 // em vez de uma lista plana de funcionalidades.
@@ -27,7 +28,7 @@ const GROUPS = [
   }
 ]
 
-export default function Sidebar ({ route, collapsed, onCollapse, onDock, dock }) {
+export default function Sidebar ({ route, collapsed, onCollapse, onDock, docks }) {
   const { data } = useData()
   const [docsOpen, setDocsOpen] = useState(() => localStorage.getItem('codificando.docsOpen') !== '0')
   const commentCount = (data.memos || []).filter((m) => m.kind === 'comment' && (m.text || '').trim()).length
@@ -103,12 +104,14 @@ export default function Sidebar ({ route, collapsed, onCollapse, onDock, dock })
                 key={item.key}
                 className={'nav-item' + (route.name === item.key ? ' active' : '')}
                 aria-current={route.name === item.key ? 'page' : undefined}
-                onClick={(e) => { if (e.altKey && onDock) onDock(item.key); else navigate('/' + item.path) }}
-                title={'Alt+clique abre ao lado'}
+                onClick={(e) => { if (e.altKey && onDock) onDock(item.key, 'right'); else navigate('/' + item.path) }}
+                title={'Alt+clique abre ao lado · arraste até a borda da tela para acoplar'}
+                draggable
+                onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, item.key); e.dataTransfer.effectAllowed = 'copy' }}
               >
                 <Icon name={item.icon} size={18} />
                 <span className="nav-label">{item.label}</span>
-                {dock === item.key && <span className="nav-badge" title="Aberto no painel lateral">▥</span>}
+                {(docks?.right === item.key || docks?.bottom === item.key) && <span className="nav-badge" title="Aberto no painel lateral">▥</span>}
                 {item.key === 'comments' && commentCount > 0 && (
                   <span className="nav-badge" title={`${commentCount} comentário${commentCount === 1 ? '' : 's'}`}>{commentCount}</span>
                 )}
