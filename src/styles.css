@@ -3138,3 +3138,21 @@ input[type="checkbox"] { width: 16px; height: 16px; }
   .ws-stack--bottom { max-height: 38vh; }
   .editor { min-width: 420px; }
 }
+/* Trechos em painel estreito: vira lista de cartões */
+@container (max-width: 640px) {
+  .ws-pane-body .quote-table, .ws-pane-body .quote-table tbody { display: block; width: 100%; }
+  .ws-pane-body .quote-table thead { display: none; }
+  .ws-pane-body .quote-table tbody tr {
+    display: grid; grid-template-columns: 28px 1fr; grid-template-areas: "sel text" ". codes" ". doc" ". comment";
+    gap: 4px 6px; padding: 10px 8px; border-bottom: 1px solid #f0f3f8;
+  }
+  .ws-pane-body .quote-table td { display: block !important; border: 0; padding: 0; min-width: 0; }
+  .ws-pane-body .quote-table td.sel-cell { grid-area: sel; }
+  .ws-pane-body .quote-table td.text { grid-area: text; }
+  .ws-pane-body .quote-table td:nth-child(4) { grid-area: codes; }
+  .ws-pane-body .quote-table td.doc { grid-area: doc; }
+  .ws-pane-body .quote-table td.page { display: none !important; }
+  .ws-pane-body .quote-table td.comment-cell { grid-area: comment; }
+  .ws-pane-body .quote-table td.comment-cell .muted { display: none; }
+  .ws-pane-body .quote-table .clamp-3 { -webkit-line-clamp: 4; }
+}

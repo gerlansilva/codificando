@@ -1033,7 +1033,7 @@ export default function Networks () {
                             >
                               Copiar texto
                             </button>
-                            <button className="btn btn--sm" onClick={() => setSelected(null)}>Limpar</button>
+                            <button className="btn btn--sm" onClick={() => setSelected(null)}>Limpar seleção</button>
                           </div>
                           {(selectedNode.codeIds || []).length > 0 && (
                             <>
@@ -1096,7 +1096,7 @@ export default function Networks () {
                                 {focusCodeId === selectedNode.refId ? 'Ver todos os códigos' : 'Focar este código'}
                               </button>
                             )}
-                            <button className="btn btn--sm" onClick={() => setSelected(null)}>Limpar</button>
+                            <button className="btn btn--sm" onClick={() => setSelected(null)}>Limpar seleção</button>
                           </div>
                         </>
                         )}

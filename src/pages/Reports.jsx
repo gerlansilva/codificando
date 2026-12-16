@@ -84,7 +84,7 @@ export default function Reports () {
       <div className="topbar">
         <h1>Relatórios</h1>
         <div className="topbar-actions">
-          <button className="btn" onClick={() => setPrinting(true)}>Salvar como PDF</button>
+          <button className="btn" onClick={() => setPrinting(true)}>Exportar PDF</button>
         </div>
       </div>
 

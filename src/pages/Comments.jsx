@@ -85,7 +85,7 @@ export default function Comments () {
         <h1>Comentários</h1>
         <div className="topbar-actions">
           {all.length > 0 && (
-            <button className="btn" onClick={exportCsv}>Exportar (.csv)</button>
+            <button className="btn" onClick={exportCsv}>Exportar comentários (.csv)</button>
           )}
           <input
             className="input"

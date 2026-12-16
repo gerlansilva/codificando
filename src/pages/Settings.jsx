@@ -241,7 +241,7 @@ export default function Settings () {
                         Trocar
                       </button>
                       <button className="btn btn--sm" disabled={!projectPath} onClick={() => openPasswordAction('remove')}>
-                        Remover
+                        Remover senha
                       </button>
                     </>
                     )
