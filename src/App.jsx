@@ -699,6 +699,26 @@ export default function App () {
     }
   }), [data, settings, startNotice, protectedNow, requestPasswordAction, update, openProjectAt, reloadProject, askSaveProtection])
 
+  // abas da área principal: cada documento ou ferramenta aberta vira uma aba
+  const [tabs, setTabs] = useState([])
+  const currentTab = route.name === 'transcript' && route.id
+    ? { key: 'documents/' + route.id, path: '/documents/' + route.id }
+    : DOCK_VIEWS[route.name] ? { key: route.name, path: '/' + route.name } : null
+  useEffect(() => {
+    if (!currentTab) return
+    setTabs((t) => (t.some((x) => x.key === currentTab.key) ? t : [...t, currentTab]))
+  }, [currentTab?.key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const tabLabel = (t) => (t.key.startsWith('documents/')
+    ? (data?.transcripts.find((x) => x.id === t.key.slice(10))?.name || null)
+    : DOCK_VIEWS[t.key])
+  const visibleTabs = tabs.filter((t) => tabLabel(t))
+  const closeTab = (key) => {
+    const idx = visibleTabs.findIndex((t) => t.key === key)
+    const rest = visibleTabs.filter((t) => t.key !== key)
+    setTabs(rest)
+    if (currentTab?.key === key) navigate(rest.length ? rest[Math.min(idx, rest.length - 1)].path : '/home')
+  }
+
   if (!ready) {
     return <div style={{ padding: 40, fontFamily: 'Helvetica Neue, sans-serif' }}>Carregando…</div>
   }
@@ -880,6 +900,24 @@ export default function App () {
               <SaveStatus />
             </div>
           </div>
+          {visibleTabs.length > 1 && route.name !== 'print' && (
+            <div className="tabbar" role="tablist" aria-label="Telas abertas">
+              {visibleTabs.map((t) => (
+                <div
+                  key={t.key}
+                  role="tab"
+                  aria-selected={currentTab?.key === t.key}
+                  className={'tab' + (currentTab?.key === t.key ? ' is-active' : '')}
+                  onClick={() => navigate(t.path)}
+                  onAuxClick={(e) => { if (e.button === 1) closeTab(t.key) }}
+                  title={tabLabel(t)}
+                >
+                  <span className="tab-label">{tabLabel(t)}</span>
+                  <button className="tab-close" aria-label={'Fechar ' + tabLabel(t)} onClick={(e) => { e.stopPropagation(); closeTab(t.key) }}>×</button>
+                </div>
+              ))}
+            </div>
+          )}
           <Workspace api={dockApi} off={route.name === 'print'} hideCodes={route.name === 'transcript'}>
               {route.name === 'home' && <Home />}
               {route.name === 'transcripts' && <Transcripts />}

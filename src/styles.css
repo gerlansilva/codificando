@@ -3047,3 +3047,12 @@ body.is-drawing-area, body.is-drawing-area * { cursor: crosshair !important; use
   .ws-dock-body .net-side { width: auto; max-height: 260px; overflow: auto; }
   .ws-dock-body .quote-table { min-width: 560px; }
 }
+
+/* abas da área principal */
+.tabbar { display: flex; gap: 2px; padding: 6px 12px 0; border-bottom: 1px solid var(--border-card, #e5e7eb); background: #f6f7f9; overflow-x: auto; flex: none; }
+.tab { display: flex; align-items: center; gap: 6px; max-width: 220px; padding: 6px 8px 6px 12px; font-size: 13px; color: #5a6678; border: 1px solid transparent; border-bottom: none; border-radius: 7px 7px 0 0; cursor: pointer; white-space: nowrap; }
+.tab:hover { background: #eceff3; }
+.tab.is-active { background: #fff; color: #1a2a44; font-weight: 600; border-color: var(--border-card, #e5e7eb); margin-bottom: -1px; }
+.tab-label { overflow: hidden; text-overflow: ellipsis; }
+.tab-close { border: none; background: transparent; color: #8a97a8; border-radius: 4px; width: 18px; height: 18px; line-height: 16px; cursor: pointer; padding: 0; }
+.tab-close:hover { background: #dfe4ea; color: #1a2a44; }
