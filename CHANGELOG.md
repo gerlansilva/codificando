@@ -1,5 +1,8 @@
 # Registro de mudanças
 
+## Não lançado
+- Revisão de UX: foco visível global, botões unificados, rótulos acessíveis, alvos de clique e contraste melhores, layout ativo na faixa, "Importar documento" com um só nome, remoção de código morto (barra lateral e página de memorandos sem rota).
+
 ## [0.4.0] — dezembro de 2026
 
 ### Novo

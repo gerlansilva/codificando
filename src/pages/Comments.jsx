@@ -90,7 +90,7 @@ export default function Comments () {
           <input
             className="input"
             style={{ width: 260, padding: '6px 10px' }}
-            placeholder="Filtrar comentários…"
+            placeholder="Filtrar comentários…" aria-label="Filtrar comentários"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />

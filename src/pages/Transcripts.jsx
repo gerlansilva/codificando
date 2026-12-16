@@ -120,7 +120,7 @@ export default function Transcripts () {
                   <input
                     className="input"
                     style={{ width: 200, padding: '6px 10px' }}
-                    placeholder="Filtrar documentos…"
+                    placeholder="Filtrar documentos…" aria-label="Filtrar documentos"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
@@ -197,6 +197,7 @@ export default function Transcripts () {
                           <button
                             className="icon-btn"
                             title="Ações do documento"
+                            aria-label="Ações do documento"
                             onClick={(e) => setCtx({ x: e.clientX, y: e.clientY, doc: t })}
                           >
                             <Icon name="more" size={16} />

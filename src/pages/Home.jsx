@@ -46,7 +46,7 @@ export default function Home () {
       <NextStep counts={counts} firstDoc={data.transcripts[0]} />
 
       <div className="home-actions">
-        <button className={'btn' + (counts.docs ? '' : ' btn--blue')} onClick={() => navigate('/documents/new')}>Adicionar documentos</button>
+        <button className={'btn' + (counts.docs ? '' : ' btn--blue')} onClick={() => navigate('/documents/new')}>Importar documento</button>
         {counts.docs > 0 && (
           <button className="btn" onClick={() => navigate('/documents')}>Ver documentos</button>
         )}
@@ -123,7 +123,7 @@ function NextStep ({ counts, firstDoc }) {
   const body = [
     {
       text: 'Comece trazendo entrevistas, artigos ou documentos (PDF, Word, texto). Eles ficam guardados neste projeto.',
-      action: 'Adicionar documentos', go: '/documents/new'
+      action: 'Importar documento', go: '/documents/new'
     },
     {
       text: counts.quotes

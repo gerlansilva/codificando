@@ -97,7 +97,7 @@ export default function Search () {
           <input
             className="input"
             autoFocus
-            placeholder="Buscar em todos os documentos…"
+            placeholder="Buscar em todos os documentos…" aria-label="Buscar em todos os documentos"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             style={{ fontSize: 16, padding: '12px 14px', marginBottom: 12 }}

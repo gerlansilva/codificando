@@ -170,7 +170,7 @@ export default function Snippets () {
           <input
             className="input"
             style={{ width: 200, padding: '6px 10px' }}
-            placeholder="Filtrar pelo texto…"
+            placeholder="Filtrar pelo texto…" aria-label="Filtrar trechos pelo texto"
             aria-label="Filtrar pelo texto"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

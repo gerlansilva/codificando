@@ -3,6 +3,7 @@ import { navigate } from '../App.jsx'
 import Icon from './Icon.jsx'
 import { PANES, LAYOUTS, DRAG_TYPE } from './Workspace.jsx'
 
+const sameLayout = (docks, l) => ['left', 'right', 'bottom'].every((side) => (docks.views[side] || []).join() === l[side].join())
 const TABS = ['Início', 'Analisar', 'Exibir', 'Ajuda']
 
 function Btn ({ icon, label, onClick, active, title, drag }) {
@@ -42,14 +43,14 @@ export default function Ribbon ({ route, api, commentCount, onOpenProjectMenu })
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={'ribbon-tab' + (tab === t ? ' is-active' : '')} onClick={() => pick(t)} onDoubleClick={fold}>{t}</button>
         ))}
-        <button className="ribbon-fold" title={folded ? 'Mostrar a faixa de ferramentas' : 'Recolher a faixa de ferramentas'} aria-label="Recolher faixa" onClick={fold}>{folded ? '▾' : '▴'}</button>
+        <button className="ribbon-fold" title={folded ? 'Mostrar a faixa de ferramentas' : 'Recolher a faixa de ferramentas'} aria-label={folded ? 'Mostrar faixa de ferramentas' : 'Recolher faixa de ferramentas'} onClick={fold}>{folded ? '▾' : '▴'}</button>
       </div>
       {!folded && (
         <div className="ribbon-body">
           {tab === 'Início' && (
             <>
               <Btn icon="pen" label="Projeto" onClick={onOpenProjectMenu} title="Menu do projeto: renomear, abrir, salvar, senha" />
-              <Btn icon="documents" label="Importar" onClick={() => go('documents/new')} />
+              <Btn icon="import" label="Importar documento" onClick={() => go('documents/new')} />
               <Btn icon="search" label="Buscar" active={isRoute('search')} onClick={() => go('search')} />
               <Btn icon="home" label="Visão geral" active={isRoute('home')} onClick={() => go('home')} />
               <Btn icon="settings" label="Configurações" active={isRoute('settings')} onClick={() => go('settings')} />
@@ -65,22 +66,24 @@ export default function Ribbon ({ route, api, commentCount, onOpenProjectMenu })
           )}
           {tab === 'Exibir' && (
             <>
+              <span className="rb-label">Painéis</span>
               {paneBtn('documents', 'documents')}
               {paneBtn('codes', 'codes')}
               {paneBtn('snippets', 'snippets')}
               {paneBtn('comments', 'comments')}
               {paneBtn('consultas', 'query')}
               <span className="rb-sep" />
+              <span className="rb-label">Layout</span>
               {Object.entries(LAYOUTS).map(([k, l]) => (
-                <button key={k} className="rb rb--text" onClick={() => api.applyLayout(k)} title={'Layout: ' + l.label}>{l.label}</button>
+                <button key={k} className={'rb rb--text' + (sameLayout(api.docks, l) ? ' is-on' : '')} aria-pressed={sameLayout(api.docks, l)} onClick={() => api.applyLayout(k)} title={'Layout: ' + l.label}>{l.label}</button>
               ))}
               <button className="rb rb--text" onClick={api.reset} title="Voltar ao layout padrão e tamanhos originais">Restaurar</button>
             </>
           )}
           {tab === 'Ajuda' && (
             <>
-              <Btn icon="reports" label="Guia rápido" onClick={() => window.open('https://github.com/gerlansilva/codificando/blob/main/docs/GUIA-RAPIDO.md', '_blank')} />
-              <Btn icon="settings" label="Sobre" onClick={() => go('settings')} title="Versão, autoria e backups" />
+              <Btn icon="help" label="Guia rápido (abre no navegador)" onClick={() => window.open('https://github.com/gerlansilva/codificando/blob/main/docs/GUIA-RAPIDO.md', '_blank')} />
+              <Btn icon="info" label="Sobre" onClick={() => go('settings')} title="Versão, autoria e backups (em Configurações)" />
             </>
           )}
         </div>
