@@ -13,6 +13,7 @@
   liga e desliga.
 
 - **Painéis acoplados** (estilo ATLAS.ti): o botão **▥ Painéis** abre Códigos, Trechos, Comentários, Consultas, Análises, Redes ou Relatórios à direita e/ou embaixo, ao mesmo tempo que a tela principal. Também dá para Alt+clique num item do menu ou arrastá-lo até a borda da janela. Cada painel tem tamanho próprio, pode ser recolhido (›/▾), aberto como tela principal (⤢) ou fechado; a disposição é lembrada.
+- **Abas** na área principal: cada documento ou ferramenta aberta vira uma aba (× ou clique do meio fecha), como no Magnolia e no ATLAS.ti.
 
 ### Ajustado
 
