@@ -4,6 +4,7 @@ import { deleteBinary } from './lib/files.js'
 import { moveCode as moveCodeFn, nextColor, mergeCodeList } from './lib/codes.js'
 import { bridge } from './lib/bridge.js'
 import { modKey } from './lib/platform.js'
+import Workspace, { DOCK_VIEWS, useDocks } from './components/Workspace.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import AddTranscript from './pages/AddTranscript.jsx'
 import Transcripts from './pages/Transcripts.jsx'
@@ -25,16 +26,6 @@ import PasswordModal from './components/PasswordModal.jsx'
 
 const DataContext = createContext(null)
 export const useData = () => useContext(DataContext)
-
-const DOCK_VIEWS = {
-  codes: 'Códigos',
-  snippets: 'Trechos',
-  comments: 'Comentários',
-  consultas: 'Consultas',
-  analysis: 'Análises',
-  networks: 'Redes',
-  reports: 'Relatórios'
-}
 
 const ROUTES = ['start', 'transcripts', 'new', 'codes', 'snippets', 'comments', 'consultas', 'analysis', 'reports', 'networks', 'search', 'settings', 'home', 'print']
 
@@ -79,35 +70,8 @@ export function navigate (path) {
 
 export default function App () {
   const [route, setRoute] = useState(parseHash)
-  const [dock, setDockState] = useState(() => {
-    try { const v = localStorage.getItem('codificando.dock'); return DOCK_VIEWS[v] ? v : null } catch { return null }
-  })
-  const [dockWidth, setDockWidth] = useState(() => {
-    try { return Math.min(900, Math.max(320, Number(localStorage.getItem('codificando.dockWidth')) || 460)) } catch { return 460 }
-  })
+  const dockApi = useDocks()
   const [dockMenu, setDockMenu] = useState(false)
-  const setDock = (v) => {
-    setDockState(v)
-    try { if (v) localStorage.setItem('codificando.dock', v); else localStorage.removeItem('codificando.dock') } catch { /* sem armazenamento */ }
-  }
-  const startDockResize = (e) => {
-    e.preventDefault()
-    const startX = e.clientX
-    const startW = dockWidth
-    let last = startW
-    const onMove = (ev) => { last = Math.min(900, Math.max(320, startW - (ev.clientX - startX))); setDockWidth(last) }
-    const onUp = () => {
-      document.removeEventListener('mousemove', onMove)
-      document.removeEventListener('mouseup', onUp)
-      document.body.style.cursor = ''
-      document.body.style.userSelect = ''
-      try { localStorage.setItem('codificando.dockWidth', String(last)) } catch { /* sem armazenamento */ }
-    }
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
-    document.addEventListener('mousemove', onMove)
-    document.addEventListener('mouseup', onUp)
-  }
   const [saveError, setSaveError] = useState(null)
   const [fileNotice, setFileNotice] = useState(null)
   const [startNotice, setStartNotice] = useState(null)
@@ -788,8 +752,8 @@ export default function App () {
           route={route}
           collapsed={collapsed}
           onCollapse={() => setCollapsed(true)}
-          onDock={setDock}
-          dock={dock}
+          onDock={(v, side) => { if (!(v === 'codes' && route.name === 'transcript')) dockApi.open(v, side) }}
+          docks={dockApi.docks}
         />
         <main className="content">
           <div className="app-top">
@@ -893,25 +857,30 @@ export default function App () {
             <div className="app-top-right">
               <div className="dock-wrap">
                 <button
-                  className={'btn btn--ghost btn--sm' + (dock ? ' is-on' : '')}
-                  title="Abrir uma segunda tela ao lado (também: Alt+clique no menu)"
+                  className={'btn btn--ghost btn--sm' + ((dockApi.docks.right || dockApi.docks.bottom) ? ' is-on' : '')}
+                  title="Abrir telas ao lado ou embaixo (também: Alt+clique no menu, ou arraste um item do menu até a borda)"
                   aria-expanded={dockMenu}
                   onClick={() => setDockMenu((v) => !v)}
-                >▥ Painel lateral</button>
+                >▥ Painéis</button>
                 {dockMenu && (
-                  <div className="dropdown-menu dock-menu" onClick={() => setDockMenu(false)}>
-                    {Object.entries(DOCK_VIEWS).filter(([k]) => k !== route.name).map(([k, label]) => (
-                      <button key={k} onClick={() => setDock(k)}>{label}</button>
+                  <div className="dropdown-menu dock-menu" onClick={(e) => e.stopPropagation()}>
+                    {Object.entries(DOCK_VIEWS).filter(([k]) => k !== route.name && !(k === 'codes' && route.name === 'transcript')).map(([k, label]) => (
+                      <div className="dock-row" key={k}>
+                        <span>{label}</span>
+                        <button className={dockApi.docks.right === k ? 'is-on' : ''} title="Abrir à direita" onClick={() => { dockApi.open(k, 'right'); setDockMenu(false) }}>▕ Direita</button>
+                        <button className={dockApi.docks.bottom === k ? 'is-on' : ''} title="Abrir embaixo" onClick={() => { dockApi.open(k, 'bottom'); setDockMenu(false) }}>▁ Embaixo</button>
+                      </div>
                     ))}
-                    {dock && <button onClick={() => setDock(null)}>Fechar painel lateral</button>}
+                    {(dockApi.docks.right || dockApi.docks.bottom) && (
+                      <button onClick={() => { dockApi.close('right'); dockApi.close('bottom'); setDockMenu(false) }}>Fechar todos os painéis</button>
+                    )}
                   </div>
                 )}
               </div>
               <SaveStatus />
             </div>
           </div>
-          <div className="workspace">
-            <div className="ws-main">
+          <Workspace api={dockApi} off={route.name === 'print'} hideCodes={route.name === 'transcript'}>
               {route.name === 'home' && <Home />}
               {route.name === 'transcripts' && <Transcripts />}
               {route.name === 'documents' && <Transcripts />}
@@ -937,31 +906,7 @@ export default function App () {
               {route.name === 'networks' && <Networks />}
               {route.name === 'search' && <Search />}
               {route.name === 'print' && transcript && <Print transcript={transcript} />}
-            </div>
-            {dock && route.name !== 'print' && (
-              <>
-                <div className="ws-splitter" onMouseDown={startDockResize} title="Arraste para ajustar a largura" />
-                <aside className="ws-dock" style={{ width: dockWidth }} aria-label={'Painel lateral: ' + DOCK_VIEWS[dock]}>
-                  <div className="ws-dock-head">
-                    <select value={dock} aria-label="Tela do painel lateral" onChange={(e) => setDock(e.target.value)}>
-                      {Object.entries(DOCK_VIEWS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-                    </select>
-                    <button className="icon-btn" title="Abrir esta tela como principal" onClick={() => { const k = dock; setDock(null); navigate('/' + k) }}>⤢</button>
-                    <button className="icon-btn" title="Fechar painel lateral" aria-label="Fechar painel lateral" onClick={() => setDock(null)}>×</button>
-                  </div>
-                  <div className="ws-dock-body">
-                    {dock === 'codes' && <Codebook />}
-                    {dock === 'snippets' && <Snippets />}
-                    {dock === 'comments' && <Comments />}
-                    {dock === 'consultas' && <Consultas />}
-                    {dock === 'analysis' && <Analises />}
-                    {dock === 'networks' && <Networks />}
-                    {dock === 'reports' && <Reports />}
-                  </div>
-                </aside>
-              </>
-            )}
-          </div>
+          </Workspace>
         </main>
       </div>
       {pwModal && (

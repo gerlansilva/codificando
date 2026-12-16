@@ -107,7 +107,7 @@ comentar ou excluir em lote. Um clique abre o trecho no documento.
 
 **Análises** mostra tabelas de calor (códigos por documento, cobertura, coocorrência, ordem) e cada célula abre os trechos. No texto, o botão **Margem** liga os colchetes coloridos com o nome do código.
 
-**Painel lateral**: o botão ▥ no alto (ou Alt+clique no menu) abre uma segunda tela ao lado, por exemplo Redes ou Trechos junto com o documento.
+**Painéis**: o botão ▥ no alto abre uma segunda tela à direita e outra embaixo, ao lado do documento (por exemplo Redes e Trechos juntos). Alt+clique no menu, ou arrastar um item do menu até a borda, faz o mesmo. Arraste a divisória para ajustar o tamanho; › recolhe o painel.
 
 **Consultas** combina códigos (E, OU, NÃO) e responde perguntas como "em quais trechos
 *formação de professores* aparece junto com *dados reais*?". As consultas ficam salvas.
