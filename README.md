@@ -30,7 +30,7 @@ computador.
 |---|---|---|
 | **1. Reunir os dados** | Importa entrevistas, artigos, documentos | Documentos |
 | **2. Codificar** | Seleciona trechos e arrasta até os códigos, como no ATLAS.ti | Editor, Códigos, Trechos |
-| **3. Analisar** | Agrupa, cruza e relaciona os códigos | Consultas, Redes, Relatórios |
+| **3. Analisar** | Agrupa, cruza e relaciona os códigos | Consultas, Análises, Redes, Relatórios |
 
 - **Arrastar e soltar**: seleção → código, código → trecho, código → código
   (subcódigo ou mesclar) e, nas Redes, nó → nó para criar uma relação.
@@ -126,6 +126,8 @@ Trechos codificados, com texto e comentário legíveis e ações em lote.
 ![Trechos](docs/capturas/trechos.png)
 
 Consultas que combinam códigos.
+
+**Análises** mostra tabelas de calor: códigos por documento, cobertura, coocorrência e ordem dos códigos. Clique numa célula para ver os trechos. No editor de texto, a **Margem** mostra colchetes coloridos com o nome do código ao lado de cada trecho.
 
 ![Consultas](docs/capturas/consultas.png)
 
